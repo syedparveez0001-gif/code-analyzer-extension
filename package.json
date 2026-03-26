@@ -1,0 +1,35 @@
+{
+  "name": "code-analyzer-extension",
+  "version": "1.0.0",
+  "description": "Firefox browser extension for analyzing, explaining, and debugging code using local LLM",
+  "main": "manifest.json",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "package": "zip -r code-analyzer.xpi * -x '*.git*' '*.DS_Store' 'node_modules/*'"
+  },
+  "keywords": [
+    "firefox",
+    "extension",
+    "code-analysis",
+    "llm",
+    "ai",
+    "debugging",
+    "code-explanation",
+    "bug-detection",
+    "local-llm",
+    "ollama"
+  ],
+  "author": "Copilot",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/code-analyzer-extension"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/code-analyzer-extension/issues"
+  },
+  "homepage": "https://github.com/yourusername/code-analyzer-extension#readme",
+  "engines": {
+    "firefox": ">=109.0"
+  }
+}
