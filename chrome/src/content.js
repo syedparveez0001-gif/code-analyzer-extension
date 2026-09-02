@@ -60,6 +60,16 @@ const CVE_PATTERNS = {
   }
 };
 
+const REMEDIATIONS = {
+  SQL_Injection: 'Use parameterized queries or prepared statements; never concatenate user input into SQL.',
+  OS_Command_Injection: 'Avoid shell execution where possible. If required, use a safe argument array and strict allowlists.',
+  Hardcoded_Credentials: 'Move secrets to a managed secret store or environment configuration and rotate exposed credentials.',
+  Cross_Site_Scripting_XSS: 'Use textContent or a trusted sanitizer and apply context-appropriate output encoding.',
+  Insecure_Hash: 'Use a modern password KDF such as Argon2id, scrypt, or bcrypt, or SHA-256+ for non-password integrity hashes.',
+  Hardcoded_Password_SANS: 'Remove the password from source, rotate it, and load it from a secure secret manager.',
+  Buffer_Error_SANS: 'Use bounds-checked APIs and validate buffer sizes before copying input.'
+};
+
 // Analysis functions
 function calculateCyclomaticComplexity(code) {
   try {
@@ -134,7 +144,8 @@ function detectCVEs(code) {
           results.push({
             type: vulnName,
             severity: patternObj.severity,
-            description: patternObj.description
+            description: patternObj.description,
+            remediation: REMEDIATIONS[vulnName]
           });
         }
       } catch (e) { continue; }
@@ -227,6 +238,12 @@ function analyzeCode(code) {
         functions: [],
         analysisTimestamp: new Date().toISOString()
       };
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[character]));
     }
 
     const cveResults = detectCVEs(code);
@@ -345,8 +362,8 @@ function showResultsPanel(analysis) {
           <div style="font-weight: bold; color: #c53030; margin-bottom: 5px;">⚠️ Vulnerabilities Detected: ${analysis.cveVulnerabilities.length}</div>
           ${analysis.cveVulnerabilities.map(vuln => `
             <div style="margin: 3px 0; display: flex; align-items: baseline;">
-              <span style="color: #c53030; margin-right: 8px;">[${vuln.severity}]</span>
-              <span>${vuln.type}: ${vuln.description}</span>
+              <span style="color: #c53030; margin-right: 8px;">[${escapeHTML(vuln.severity)}]</span>
+              <span>${escapeHTML(vuln.type)}: ${escapeHTML(vuln.description)}<br><small>Fix: ${escapeHTML(vuln.remediation)}</small></span>
             </div>
           `).join('')}
         </div>`
@@ -374,8 +391,8 @@ function showResultsPanel(analysis) {
       </div>
       <div style="margin: 15px 0; padding: 15px; background: #f8f9fa; border-radius: 4px; border-left: 4px solid #667eea; font-size: 13px; line-height: 1.5;">
         <div style="font-weight: 600; color: #333; margin-bottom: 8px;">Code Summary</div>
-        <div style="color: #555; white-space: pre-wrap;">${analysis.summary}</div>
-        <div style="margin-top: 10px; font-size: 11px; color: #888;">${analysis.flowchart}</div>
+        <div style="color: #555; white-space: pre-wrap;">${escapeHTML(analysis.summary)}</div>
+        <pre style="margin-top: 10px; font-size: 11px; color: #888; white-space: pre-wrap;">${escapeHTML(analysis.flowchart)}</pre>
       </div>
       ${cveHtml}
       <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
@@ -401,6 +418,17 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         sendResponse({ success: true, analysis });
       } else {
         sendResponse({ success: false, error: 'No code selected' });
+      }
+    }
+    if (request.type === 'analyzeCode') {
+      const code = typeof request.code === 'string' ? request.code.trim() : '';
+      if (!code) {
+        sendResponse({ success: false, error: 'Paste or enter a code snippet first.' });
+      } else if (code.length > 50000) {
+        sendResponse({ success: false, error: 'Code snippets are limited to 50 KB.' });
+      } else {
+        const analysis = analyzeCode(code);
+        sendResponse({ success: true, analysis });
       }
     }
   } catch (e) {

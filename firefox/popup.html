@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Code Analyzer</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main>
+    <h1>Code Analyzer</h1>
+    <p class="hint">Paste a snippet below, then analyze it locally.</p>
+    <textarea id="code" maxlength="50000" spellcheck="false" placeholder="Paste code here..."></textarea>
+    <button id="analyze" type="button">Analyze snippet</button>
+    <p id="status" role="status"></p>
+    <section id="results" hidden>
+      <h2>Results</h2><p id="metrics"></p><h3>Summary</h3><p id="summary"></p>
+      <h3>Flowchart</h3><pre id="flowchart"></pre><h3>Security findings and fixes</h3><div id="findings"></div>
+    </section>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>
