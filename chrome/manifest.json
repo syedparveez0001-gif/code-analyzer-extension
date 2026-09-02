@@ -1,19 +1,17 @@
 {
   "manifest_version": 3,
   "name": "Code Analyzer",
-  "version": "1.0.0",
-  "description": "Analyze, explain, and debug code using local LLM",
+  "version": "3.0.0",
+  "description": "Enterprise-grade code analyzer with local CVE vulnerability detection and code summarization - runs entirely in browser",
   "permissions": [
     "activeTab",
     "scripting",
-    "sidePanel"
+    "notifications",
+    "storage"
   ],
   "host_permissions": [
     "<all_urls>"
   ],
-  "background": {
-    "service_worker": "src/background.js"
-  },
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
@@ -21,20 +19,20 @@
       "all_frames": false
     }
   ],
-  "side_panel": {
-    "default_path": "ui/sidebar.html"
+  "background": {
+    "service_worker": "src/background.js"
   },
   "action": {
     "default_title": "Code Analyzer",
     "default_icon": {
       "16": "assets/icons/icon-16.png",
       "48": "assets/icons/icon-48.png",
-      "96": "assets/icons/icon-96.png"
+      "128": "assets/icons/icon-128.png"
     }
   },
   "icons": {
     "16": "assets/icons/icon-16.png",
     "48": "assets/icons/icon-48.png",
-    "96": "assets/icons/icon-96.png"
+    "128": "assets/icons/icon-128.png"
   }
 }
